@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Amministrazione — Una scelta</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+  <script type="module" src="/admin-assets/admin.js"></script>
+</head>
+<body>
+  <main>
+    <a href="/" class="back">← Torna al sito</a>
+    <header><small>UNA SCELTA · AMMINISTRAZIONE</small><h1>Pannello amministratore</h1><p>Le proposte di destinatario restano escluse dai risultati finché non vengono approvate.</p></header>
+    <section id="loginPanel" class="panel">
+      <h2>Accesso</h2>
+      <form id="loginForm">
+        <label>Email amministratore<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="14"></label>
+        <button type="submit">Accedi</button>
+      </form>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="dashboard" hidden>
+      <div class="toolbar"><span id="adminIdentity"></span><button id="logoutButton" class="secondary">Esci</button></div>
+      <section class="panel"><h2>Campagna</h2><p id="campaignSummary"></p>
+        <div class="actions"><label>Durata <select id="duration"><option value="30">30 giorni</option><option value="14">14 giorni</option><option value="7">7 giorni</option></select></label>
+          <button id="startButton">Avvia campagna</button><button id="closeButton" class="danger">Chiudi campagna</button></div>
+      </section>
+      <section class="panel"><h2>Proposte in attesa</h2><div id="proposals"></div></section>
+      <section class="panel"><h2>Risultati</h2><p id="results"></p></section>
+    </section>
+  </main>
+</body>
+</html>
