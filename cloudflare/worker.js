@@ -43,8 +43,19 @@ async function results(env) {
 async function audit(env, email, action, type, recordId = null) {
   await env.DB.prepare('INSERT INTO admin_audit_log (admin_email,action,record_type,record_id) VALUES (?,?,?,?)').bind(email, action, type, recordId).run();
 }
+async function notifyAdmin(env, { subject, text, idempotencyKey }) {
+  if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({ from: 'onboarding@resend.dev', to: [env.ADMIN_EMAIL], subject, text })
+    });
+    if (!response.ok) console.error('Email notification failed:', response.status);
+  } catch (error) { console.error('Email notification failed:', error?.message || 'network error'); }
+}
 
-async function api(request, env, url) {
+async function api(request, env, url, ctx) {
   const method = request.method, path = url.pathname;
   if ((path === '/api/votes' || path === '/api/proposals') && method === 'POST' && env.WRITE_LIMITER) {
     const limited = await env.WRITE_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
@@ -69,9 +80,10 @@ async function api(request, env, url) {
     const data = await body(request), amount = Number(data.amount), recipientId = String(data.recipientId || '');
     if (!Number.isInteger(amount) || amount < 1 || amount > 200) return fail(400, 'Preferenza o importo non valido.');
     const c = await campaign(env); if (c.status !== 'active') return fail(409, 'La campagna non è attiva.');
-    const recipient = await env.DB.prepare('SELECT id FROM recipients WHERE id=? AND active=1').bind(recipientId).first();
+    const recipient = await env.DB.prepare('SELECT id,name_it FROM recipients WHERE id=? AND active=1').bind(recipientId).first();
     if (!recipient) return fail(400, 'Destinatario non disponibile.');
-    await env.DB.prepare('INSERT INTO votes (recipient_id,amount) VALUES (?,?)').bind(recipientId, amount).run();
+    const vote = await env.DB.prepare('INSERT INTO votes (recipient_id,amount) VALUES (?,?)').bind(recipientId, amount).run();
+    ctx.waitUntil(notifyAdmin(env, { subject: 'Nuova partecipazione registrata', text: `È stata registrata una partecipazione.\n\nDestinatario: ${recipient.name_it}\nImporto virtuale: € ${amount}\n\nI totali restano nascosti fino alla chiusura della campagna.`, idempotencyKey: `vote-${vote.meta.last_row_id}` }));
     return json({ accepted: true }, 201);
   }
   if (path === '/api/proposals' && method === 'POST') {
@@ -80,6 +92,7 @@ async function api(request, env, url) {
     if (!Number.isInteger(amount) || amount < 1 || amount > 200) return fail(400, 'Importo non valido.');
     if ((await campaign(env)).status !== 'active') return fail(409, 'Le proposte sono chiuse.');
     const proposalId = id(); await env.DB.prepare('INSERT INTO recipient_proposals (id,name,amount) VALUES (?,?,?)').bind(proposalId, name, amount).run();
+    ctx.waitUntil(notifyAdmin(env, { subject: 'Nuova proposta di destinatario', text: `È stata inviata una proposta di destinatario.\n\nDestinatario: ${name}\nImporto virtuale proposto: € ${amount}\n\nPuoi esaminarla nel pannello amministratore: ${url.origin}/admin/`, idempotencyKey: `proposal-${proposalId}` }));
     return json({ accepted: true, proposalId }, 201);
   }
   if (path === '/api/admin/csrf' && method === 'GET') {
@@ -145,7 +158,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname.startsWith('/api/')) return await api(request, env, url);
+      if (url.pathname.startsWith('/api/')) return await api(request, env, url, ctx);
       if (url.pathname.startsWith('/admin-assets/')) return env.ASSETS.fetch(new Request(new URL(`/admin/${url.pathname.slice('/admin-assets/'.length)}`, url), request));
       const response = await env.ASSETS.fetch(request);
       const headers = new Headers(response.headers);
