@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 <!doctype html>
 <html lang="it">
 <head>
@@ -15,7 +14,7 @@ Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' 
     <header><small>UNA SCELTA · AMMINISTRAZIONE</small><h1>Pannello amministratore</h1><p>Le proposte di destinatario restano escluse dai risultati finché non vengono approvate.</p></header>
     <section id="loginPanel" class="panel">
       <h2>Accesso</h2>
-      <form id="loginForm">
+      <form id="loginForm" method="post" action="/api/admin/login">
         <label>Email amministratore<input name="email" type="email" autocomplete="username" required></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="14"></label>
         <button type="submit">Accedi</button>
