@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 const $ = selector => document.querySelector(selector);
 let csrfToken = '';
 let votesPage = 1;
