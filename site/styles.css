@@ -6,3 +6,6 @@
 
 .feed-description{display:flex;flex-direction:column;gap:2px}.feed-description>span{color:#465449}.feed-time{font-size:9px;color:#879188}.pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}.pagination button{border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--green);font-size:10px;font-weight:650;padding:7px 12px}.pagination button:disabled{opacity:.45;cursor:default}.pagination span{min-width:90px;text-align:center;color:var(--muted);font-size:10px}
 @media(max-width:620px){.pagination{gap:9px}.pagination button{padding:7px 9px}}
+
+.donate{min-height:36px;padding:0 12px;border:1px solid #315e45;border-radius:4px;background:#315e45;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}.donate:hover{background:#244a35;border-color:#244a35}.donate>span:first-child{font-size:13px}
+@media(max-width:620px){header{padding:0 12px}nav{gap:9px}nav>a.donate{font-size:9px;padding:0 8px}nav>a[data-i18n=howLink]{display:none}}
