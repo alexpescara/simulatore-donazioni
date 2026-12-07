@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 CREATE TABLE analytics_visitors (
   visitor_id TEXT PRIMARY KEY,
   first_seen_at TEXT NOT NULL,
