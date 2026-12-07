@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 ALTER TABLE votes ADD COLUMN invalidated_at TEXT;
 ALTER TABLE votes ADD COLUMN invalidated_by TEXT;
 ALTER TABLE votes ADD COLUMN source_proposal_id TEXT REFERENCES recipient_proposals(id);
